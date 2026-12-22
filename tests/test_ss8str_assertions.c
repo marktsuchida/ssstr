@@ -22,6 +22,7 @@ void unwind_stack(char const *msg);
 #include <unity.h>
 
 #include <setjmp.h>
+#include <stdio.h>
 #include <string.h>
 
 #ifdef _MSC_VER
@@ -1464,6 +1465,8 @@ void test_sprintf(void) {
 }
 
 int main(void) {
+    // Avoid losing output from earlier tests if one crashes
+    setvbuf(stdout, NULL, _IONBF, 0);
     UNITY_BEGIN();
     RUN_TEST(test_assertion_customization);
     RUN_TEST(test_extra_assert_invariants);

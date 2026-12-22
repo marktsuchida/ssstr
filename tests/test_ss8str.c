@@ -17,6 +17,8 @@ int size_overflow_count;
 
 #include <unity.h>
 
+#include <stdio.h>
+
 #ifdef _MSC_VER
 #pragma warning(disable : 4127) // Conditional expression is constant
 #endif
@@ -2324,6 +2326,8 @@ void test_cat_sprintf(void) {
 }
 
 int main(void) {
+    // Avoid losing output from earlier tests if one crashes
+    setvbuf(stdout, NULL, _IONBF, 0);
     UNITY_BEGIN();
     RUN_TEST(test_size);
     RUN_TEST(test_init);

@@ -49,6 +49,8 @@ void test_example_fgets(void) {
 }
 
 int main(void) {
+    // Avoid losing output from earlier tests if one crashes
+    setvbuf(stdout, NULL, _IONBF, 0);
     UNITY_BEGIN();
     RUN_TEST(test_example_fgets);
     return UNITY_END();
