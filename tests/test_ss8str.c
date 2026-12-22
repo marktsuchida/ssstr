@@ -2123,8 +2123,10 @@ void test_starts_with(void) {
     TEST_ASSERT_TRUE(ss8_starts_with(&s, &t));
     TEST_ASSERT_TRUE(ss8_starts_with_cstr(&s, "ab"));
     TEST_ASSERT_TRUE(ss8_starts_with_ch(&s, 'a'));
+    TEST_ASSERT_FALSE(ss8_starts_with_ch(&s, 'b'));
     ss8_copy_ch(&s, 'a');
     TEST_ASSERT_TRUE(ss8_starts_with_ch(&s, 'a'));
+    TEST_ASSERT_FALSE(ss8_starts_with_ch(&s, 'b'));
     ss8_clear(&s);
     TEST_ASSERT_FALSE(ss8_starts_with_ch(&s, 'a'));
     ss8_destroy(&s);
@@ -2161,8 +2163,10 @@ void test_ends_with(void) {
     TEST_ASSERT_TRUE(ss8_ends_with(&s, &t));
     TEST_ASSERT_TRUE(ss8_ends_with_cstr(&s, "bc"));
     TEST_ASSERT_TRUE(ss8_ends_with_ch(&s, 'c'));
+    TEST_ASSERT_FALSE(ss8_ends_with_ch(&s, 'b'));
     ss8_copy_ch(&s, 'c');
     TEST_ASSERT_TRUE(ss8_ends_with_ch(&s, 'c'));
+    TEST_ASSERT_FALSE(ss8_ends_with_ch(&s, 'b'));
     ss8_clear(&s);
     TEST_ASSERT_FALSE(ss8_ends_with_ch(&s, 'c'));
     ss8_destroy(&s);
