@@ -14,11 +14,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-      - uses: pre-commit/action@v3.0.0
+      - uses: pre-commit/action@v3.0.1
 
   test:
     strategy:
@@ -83,7 +83,7 @@ jobs:
             llvm_dir: x64
           - arch: x86
             arch_flag: -m32
-            vsenv_arch: amd64_x86
+            vsenv_arch: x86
           - arch: aarch64
             arch_flag: ""
             vsenv_arch: arm64
@@ -114,8 +114,8 @@ jobs:
       CFLAGS: ${{ matrix.arch_flag }}
       CXXFLAGS: ${{ matrix.arch_flag }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
       - name: Install tools
@@ -123,7 +123,7 @@ jobs:
       - name: Install 32-bit toolchain
         if: matrix.os == 'ubuntu' && matrix.arch == 'x86'
         run: sudo apt-get install -y gcc-multilib g++-multilib
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: compnerd/gha-setup-vsdevenv@452f99effa381b81c025ccfbdccaca509bff1b29 # v7
         with:
           arch: ${{ matrix.vsenv_arch }}
       # The standalone LLVM on the runner image can lag behind what the MSVC
@@ -190,8 +190,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Install tools
         run: |
           uv tool install meson
@@ -205,7 +205,7 @@ jobs:
           github.repository == 'marktsuchida/ssstr' &&
           github.event_name == 'push' &&
           github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: builddir/htmlman
