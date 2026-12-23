@@ -803,6 +803,17 @@ ninja coverage-html
 # Now open meson-logs/coveragereport/index.html
 ```
 
+With GCC 14 or later and gcovr 8 or later, condition coverage (MC/DC) can be
+added to the report by enabling GCC's condition instrumentation (before running
+`ninja test`):
+
+```sh
+meson configure -Dc_args=-fcondition-coverage -Dcpp_args=-fcondition-coverage
+```
+
+The report then shows, for each boolean condition, whether it has been shown to
+independently affect the outcome of its decision.
+
 Currently, some of the branch coverage is inaccurate because the definition of
 `SSSTR_ASSERT` differs between tests.
 

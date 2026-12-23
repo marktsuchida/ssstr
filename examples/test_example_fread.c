@@ -34,6 +34,8 @@ void test_example_fread(void) {
 }
 
 int main(void) {
+    // Avoid losing output from earlier tests if one crashes
+    setvbuf(stdout, NULL, _IONBF, 0);
     UNITY_BEGIN();
     RUN_TEST(test_example_fread);
     return UNITY_END();
