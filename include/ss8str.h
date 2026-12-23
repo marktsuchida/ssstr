@@ -45,11 +45,11 @@
 #ifdef __cplusplus
 extern "C" {
 
-#ifdef _MSC_VER
-// MSVC always defines __cplusplus to 199711L, unless /Zc:__cplusplus is given.
-#define SSSTR_CPLUSPLUS_11 (_MSVC_LANG >= 201103L)
+// MSVC defines __cplusplus as 199711L unless /Zc:__cplusplus is given.
+#if __cplusplus >= 201103L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201103L)
+#define SSSTR_CPLUSPLUS_11 1
 #else
-#define SSSTR_CPLUSPLUS_11 (__cplusplus >= 201103L)
+#define SSSTR_CPLUSPLUS_11 0
 #endif
 #endif
 
