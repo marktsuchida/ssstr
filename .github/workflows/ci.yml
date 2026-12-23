@@ -31,6 +31,7 @@ jobs:
         arch:
           - x86_64
           - x86
+          - aarch64
         compiler:
           - gcc
           - clang
@@ -46,6 +47,9 @@ jobs:
           - os: macos
             arch: x86
           - os: macos
+            arch: x86_64
+            compiler: gcc
+          - os: macos
             compiler: msvc
           - os: macos
             compiler: clang-cl
@@ -54,19 +58,36 @@ jobs:
           - os: windows
             arch: x86
             compiler: gcc
+          - os: windows
+            arch: aarch64
+            compiler: gcc
         include:
           - os: ubuntu
             runner: ubuntu-latest
+          - os: ubuntu
+            arch: aarch64
+            runner: ubuntu-24.04-arm
           - os: macos
             runner: macos-latest
+          - os: macos
+            arch: x86_64
+            runner: macos-15-intel
           - os: windows
             runner: windows-latest
+          - os: windows
+            arch: aarch64
+            runner: windows-11-arm
           - arch: x86_64
             arch_flag: -m64
             vsenv_arch: amd64
+            llvm_dir: x64
           - arch: x86
             arch_flag: -m32
             vsenv_arch: amd64_x86
+          - arch: aarch64
+            arch_flag: ""
+            vsenv_arch: arm64
+            llvm_dir: ARM64
           - compiler: gcc
             cc: gcc
             cxx: g++
@@ -83,8 +104,8 @@ jobs:
           - os: macos
             compiler: gcc
             # macOS has gcc/g++ pointing to clang/clang++
-            cc: gcc-13
-            cxx: g++-13
+            cc: gcc-15
+            cxx: g++-15
     name: test-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.compiler }}
     runs-on: ${{ matrix.runner }}
     env: # These are recognized by meson
@@ -111,7 +132,7 @@ jobs:
         if: matrix.compiler == 'clang-cl'
         shell: pwsh
         run: |
-          $bin = Join-Path $env:VCINSTALLDIR 'Tools\Llvm\x64\bin'
+          $bin = Join-Path $env:VCINSTALLDIR 'Tools\Llvm\${{ matrix.llvm_dir }}\bin'
           if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl not found in $bin" }
           $bin >> $env:GITHUB_PATH
           & "$bin\clang-cl.exe" --version
