@@ -105,6 +105,16 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: ${{ matrix.vsenv_arch }}
+      # The standalone LLVM on the runner image can lag behind what the MSVC
+      # STL requires; make sure we use VS's bundled clang-cl.
+      - name: Use VS-bundled clang-cl (Windows)
+        if: matrix.compiler == 'clang-cl'
+        shell: pwsh
+        run: |
+          $bin = Join-Path $env:VCINSTALLDIR 'Tools\Llvm\x64\bin'
+          if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl not found in $bin" }
+          $bin >> $env:GITHUB_PATH
+          & "$bin\clang-cl.exe" --version
       - name: Test release build
         run: |
           meson setup build-release --buildtype release -Dtest=enabled -Ddocs=auto
