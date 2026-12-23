@@ -116,14 +116,14 @@
       pre code.highlight .gd { color: #FF4689 }
       pre code.highlight .ge { color: #F8F8F2; font-style: italic }
       pre code.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic }
-      pre code.highlight .gr { color: #F8F8F2 }
+      pre code.highlight .gr { color: #FF4689 }
       pre code.highlight .gh { color: #F8F8F2 }
       pre code.highlight .gi { color: #A6E22E }
       pre code.highlight .go { color: #66D9EF }
       pre code.highlight .gp { color: #FF4689; font-weight: bold }
       pre code.highlight .gs { color: #F8F8F2; font-weight: bold }
       pre code.highlight .gu { color: #959077 }
-      pre code.highlight .gt { color: #F8F8F2 }
+      pre code.highlight .gt { color: #66D9EF }
       pre code.highlight .kc { color: #66D9EF }
       pre code.highlight .kd { color: #66D9EF }
       pre code.highlight .kn { color: #FF4689 }
@@ -134,7 +134,7 @@
       pre code.highlight .m { color: #AE81FF }
       pre code.highlight .s { color: #E6DB74 }
       pre code.highlight .na { color: #A6E22E }
-      pre code.highlight .nb { color: #F8F8F2 }
+      pre code.highlight .nb { color: #A6E22E }
       pre code.highlight .nc { color: #A6E22E }
       pre code.highlight .no { color: #66D9EF }
       pre code.highlight .nd { color: #A6E22E }
@@ -168,7 +168,7 @@
       pre code.highlight .sr { color: #E6DB74 }
       pre code.highlight .s1 { color: #E6DB74 }
       pre code.highlight .ss { color: #E6DB74 }
-      pre code.highlight .bp { color: #F8F8F2 }
+      pre code.highlight .bp { color: #A6E22E }
       pre code.highlight .fm { color: #A6E22E }
       pre code.highlight .vc { color: #F8F8F2 }
       pre code.highlight .vg { color: #F8F8F2 }
@@ -271,11 +271,11 @@
 <span class="w">           </span><span class="k">for</span><span class="w"> </span><span class="p">(;;)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">               </span><span class="n">ss8_grow_len</span><span class="p">(</span><span class="o">&amp;</span><span class="n">timestr</span><span class="p">,</span><span class="w"> </span><span class="n">SIZE_MAX</span><span class="p">,</span><span class="w"> </span><span class="n">SIZE_MAX</span><span class="p">);</span>
 
-<span class="w">               </span><span class="c1">// strftime() only returns zero (given &quot;%c&quot;) if the buffer is</span>
+<span class="w">               </span><span class="c1">// strftime() only returns zero (given "%c") if the buffer is</span>
 <span class="w">               </span><span class="c1">// too small to fit the result.</span>
 <span class="w">               </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strftime</span><span class="p">(</span><span class="n">ss8_mutable_cstr</span><span class="p">(</span><span class="o">&amp;</span><span class="n">timestr</span><span class="p">),</span>
 <span class="w">                                   </span><span class="n">ss8_len</span><span class="p">(</span><span class="o">&amp;</span><span class="n">timestr</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
-<span class="w">                                   </span><span class="s">&quot;%c&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">localtime</span><span class="p">(</span><span class="o">&amp;</span><span class="n">now</span><span class="p">));</span>
+<span class="w">                                   </span><span class="s">"%c"</span><span class="p">,</span><span class="w"> </span><span class="n">localtime</span><span class="p">(</span><span class="o">&amp;</span><span class="n">now</span><span class="p">));</span>
 <span class="w">               </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">                   </span><span class="n">ss8_set_len</span><span class="p">(</span><span class="o">&amp;</span><span class="n">timestr</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
 <span class="w">                   </span><span class="k">break</span><span class="p">;</span>
@@ -312,7 +312,7 @@
 
 <span class="w">               </span><span class="n">ss8_set_len_to_cstrlen</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">);</span>
 <span class="w">               </span><span class="n">nread</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ss8_len</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">);</span>
-<span class="w">           </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ss8_ends_with_ch</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="sc">&#39;\n&#39;</span><span class="p">));</span>
+<span class="w">           </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ss8_ends_with_ch</span><span class="p">(</span><span class="o">&amp;</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">));</span>
 
 <span class="w">           </span><span class="c1">// ...</span>
 
