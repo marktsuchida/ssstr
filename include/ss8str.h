@@ -45,11 +45,11 @@
 #ifdef __cplusplus
 extern "C" {
 
-#ifdef _MSC_VER
-// MSVC always defines __cplusplus to 199711L, unless /Zc:__cplusplus is given.
-#define SSSTR_CPLUSPLUS_11 (_MSVC_LANG >= 201103L)
+// MSVC defines __cplusplus as 199711L unless /Zc:__cplusplus is given.
+#if __cplusplus >= 201103L || (defined(_MSVC_LANG) && _MSVC_LANG >= 201103L)
+#define SSSTR_CPLUSPLUS_11 1
 #else
-#define SSSTR_CPLUSPLUS_11 (__cplusplus >= 201103L)
+#define SSSTR_CPLUSPLUS_11 0
 #endif
 #endif
 
@@ -567,10 +567,21 @@ SSSTR_INLINE_DEF bool ss8_is_empty(ss8str const *str) {
 
 SSSTR_INLINE size_t ss8iNtErNaL_bufsize(ss8str const *str);
 SSSTR_INLINE_DEF size_t ss8iNtErNaL_bufsize(ss8str const *str) {
+    // GCC (seen with 15) can't tell that bufsiz is only read in long mode.
+#if !defined(__clang__) &&                                                    \
+    (__GNUC__ > 4 || (__GNUC__ == 4 && (__GNUC_MINOR__ >= 7)))
+#define SSSTR_DISABLED_GCC_MAYBE_UNINITIALIZED
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
     char const lastbyte = str->iNtErNaL_S[ss8iNtErNaL_shortbufsiz - 1];
     if (lastbyte != ss8iNtErNaL_longmode)
         return ss8iNtErNaL_shortbufsiz;
     return str->iNtErNaL_L.bufsiz;
+#ifdef SSSTR_DISABLED_GCC_MAYBE_UNINITIALIZED
+#pragma GCC diagnostic pop
+#undef SSSTR_DISABLED_GCC_MAYBE_UNINITIALIZED
+#endif
 }
 
 // Return the maximum length that *str can hold without internal reallocation.
@@ -649,6 +660,13 @@ SSSTR_INLINE_DEF ss8str *ss8_set_back(ss8str *str, char ch) {
 // Returns pointer to string buffer.
 SSSTR_INLINE char *ss8iNtErNaL_reserve_impl(ss8str *str, size_t cap);
 SSSTR_INLINE_DEF char *ss8iNtErNaL_reserve_impl(ss8str *str, size_t cap) {
+    // GCC (seen with 13 on aarch64) may infer an impossibly large cap after
+    // inlining.
+#if !defined(__clang__) && __GNUC__ >= 7
+#define SSSTR_DISABLED_GCC_ALLOC_SIZE_LARGER_THAN
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Walloc-size-larger-than="
+#endif
     if (cap == SIZE_MAX) // bufsiz would overflow
         SSSTR_OUT_OF_MEMORY(0);
     char const lastbyte = str->iNtErNaL_S[ss8iNtErNaL_shortbufsiz - 1];
@@ -687,6 +705,10 @@ SSSTR_INLINE_DEF char *ss8iNtErNaL_reserve_impl(ss8str *str, size_t cap) {
         str->iNtErNaL_L.ptr = p;
     }
     return str->iNtErNaL_L.ptr;
+#ifdef SSSTR_DISABLED_GCC_ALLOC_SIZE_LARGER_THAN
+#pragma GCC diagnostic pop
+#undef SSSTR_DISABLED_GCC_ALLOC_SIZE_LARGER_THAN
+#endif
 }
 
 SSSTR_INLINE char *ss8iNtErNaL_reserve(ss8str *str, size_t capacity);
