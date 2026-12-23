@@ -567,10 +567,21 @@ SSSTR_INLINE_DEF bool ss8_is_empty(ss8str const *str) {
 
 SSSTR_INLINE size_t ss8iNtErNaL_bufsize(ss8str const *str);
 SSSTR_INLINE_DEF size_t ss8iNtErNaL_bufsize(ss8str const *str) {
+    // GCC (seen with 15) can't tell that bufsiz is only read in long mode.
+#if !defined(__clang__) &&                                                    \
+    (__GNUC__ > 4 || (__GNUC__ == 4 && (__GNUC_MINOR__ >= 7)))
+#define SSSTR_DISABLED_GCC_MAYBE_UNINITIALIZED
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
     char const lastbyte = str->iNtErNaL_S[ss8iNtErNaL_shortbufsiz - 1];
     if (lastbyte != ss8iNtErNaL_longmode)
         return ss8iNtErNaL_shortbufsiz;
     return str->iNtErNaL_L.bufsiz;
+#ifdef SSSTR_DISABLED_GCC_MAYBE_UNINITIALIZED
+#pragma GCC diagnostic pop
+#undef SSSTR_DISABLED_GCC_MAYBE_UNINITIALIZED
+#endif
 }
 
 // Return the maximum length that *str can hold without internal reallocation.
