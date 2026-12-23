@@ -660,6 +660,13 @@ SSSTR_INLINE_DEF ss8str *ss8_set_back(ss8str *str, char ch) {
 // Returns pointer to string buffer.
 SSSTR_INLINE char *ss8iNtErNaL_reserve_impl(ss8str *str, size_t cap);
 SSSTR_INLINE_DEF char *ss8iNtErNaL_reserve_impl(ss8str *str, size_t cap) {
+    // GCC (seen with 13 on aarch64) may infer an impossibly large cap after
+    // inlining.
+#if !defined(__clang__) && __GNUC__ >= 7
+#define SSSTR_DISABLED_GCC_ALLOC_SIZE_LARGER_THAN
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Walloc-size-larger-than="
+#endif
     if (cap == SIZE_MAX) // bufsiz would overflow
         SSSTR_OUT_OF_MEMORY(0);
     char const lastbyte = str->iNtErNaL_S[ss8iNtErNaL_shortbufsiz - 1];
@@ -698,6 +705,10 @@ SSSTR_INLINE_DEF char *ss8iNtErNaL_reserve_impl(ss8str *str, size_t cap) {
         str->iNtErNaL_L.ptr = p;
     }
     return str->iNtErNaL_L.ptr;
+#ifdef SSSTR_DISABLED_GCC_ALLOC_SIZE_LARGER_THAN
+#pragma GCC diagnostic pop
+#undef SSSTR_DISABLED_GCC_ALLOC_SIZE_LARGER_THAN
+#endif
 }
 
 SSSTR_INLINE char *ss8iNtErNaL_reserve(ss8str *str, size_t capacity);
